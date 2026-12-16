@@ -1,91 +1,115 @@
-# CLAUDSH: Quranic Hyper-Analysis Framework
+# CLAUDSH
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/release/python-3110/)
-[![React 19](https://img.shields.io/badge/react-19-blue.svg)](https://react.dev/)
-[![Tailwind CSS 4](https://img.shields.io/badge/tailwind-4-blue.svg)](https://tailwindcss.com/)
+CLAUDSH is an exploratory research project for computational analysis of Quranic text. It combines a small Arabic/English corpus with Python utilities for text lookup, normalization, root-oriented analysis, word frequencies, character-based similarity, Markov transition counts, and Shannon entropy. A React/Vite interface provides a home page and a dashboard prototype for presenting analysis concepts.
 
-**CLAUDSH** (Computational Linguistic & Analytical Understanding of Divine Scripture Hermeneutics) is a multi-dimensional analytical framework that transforms the Quran into a visual, mathematically analyzable information space.
+The project is best understood as a research prototype and codebase for experimentation. It does not currently provide a complete Quran corpus, a production analysis service, or a validated scholarly interpretation engine.
 
-[**Explore the Roadmap**](./ROADMAP.md) | [**Getting Started**](./docs/GETTING_STARTED.md) | [**API Documentation**](./docs/API_DOCUMENTATION.md)
+## Current status
 
----
+The repository is in active prototype development. The checked-in dataset currently contains 2 surahs, 9 verses, and 32 word instances. The Python modules contain working utilities, while several functions and the end-to-end pipeline remain partial. The web dashboard uses embedded sample values and is not connected to the Python analysis modules.
 
-## 🌟 Vision
+## What is implemented
 
-Our mission is to reveal the deep linguistic patterns, semantic relationships, and structural miraculousness of the Quran through modern computational analysis. By combining classical Islamic scholarship with information theory, Markovian modeling, and topological network analysis, CLAUDSH provides a hyper-dimensional perspective on the sacred text.
+- **Corpus access:** `python/quran_data.py` loads `data/quran.json`, builds word and root indexes, retrieves surahs and verses, searches words, and reports corpus statistics.
+- **Arabic text utilities:** `python/linguistic_analysis.py` provides diacritic removal, character normalization, simplified prefix/suffix root extraction, word analysis, morphological summaries, and character-based related-word helpers.
+- **Frequency and similarity analysis:** `python/mathematical_analysis.py` calculates word/root frequencies, per-surah statistics, repeated-word patterns, and Levenshtein, Jaccard, cosine, and combined character-based similarity scores.
+- **Information theory:** `src/information_theory/entropy_calculator.py` implements Shannon entropy and redundancy calculations. Conditional entropy is still a placeholder, and KL divergence assumes compatible, non-zero distributions.
+- **Markov counts:** `src/local_analysis/markov_chains.py` builds N-order transition counts and normalized transition matrices and identifies a limited class of absorbing states. Stationary-distribution calculation is still a placeholder.
+- **Web prototype:** `client/` contains React pages at `/` and `/dashboard`; `server/` contains the Express server, OAuth plumbing, and a tRPC router with system and authentication procedures.
 
-## 🚀 Key Features
+## Repository structure
 
-- **Multi-Order Markov Analysis**: Explore word, root, and grammatical transitions from 1st to 5th order.
-- **Information-Theoretic Metrics**: Calculate Shannon entropy, KL divergence, and redundancy across surahs and verses.
-- **Local/Non-Local Duality**: Analyze the balance between intra-surah cohesion and global connectedness (Glocality Score).
-- **Semantic Field Extraction**: Discover thematic clusters and track their evolution across the revelation timeline.
-- **Interactive Visualizations**: 3D networks, heatmaps, and Markov state diagrams for intuitive data exploration.
-- **Bilingual Support**: Parallel analysis in Arabic and English, preserving the integrity of original meanings.
-
-## 🛠️ Technical Stack
-
-- **Backend**: Python 3.11+ (NumPy, Pandas, SciPy, NetworkX, NLTK)
-- **Frontend**: React 19, TypeScript, Tailwind CSS 4, Recharts, D3.js
-- **API**: Express.js, tRPC, RESTful endpoints
-- **Database**: MySQL/TiDB with Drizzle ORM
-
-## 📂 Project Structure
-
-```
+```text
 CLAUDSH/
-├── data/             # Quran datasets and analysis results
-├── src/              # Python analysis engines (Markov, Entropy, Semantic)
-├── client/           # React frontend application
-├── server/           # Backend services and API routes
-├── notebooks/        # Exploratory analysis with Jupyter
-├── docs/             # Comprehensive documentation and guides
-└── ROADMAP.md        # Detailed development phases and goals
+├── data/quran.json             Checked-in corpus used by the Python utilities
+├── python/                     Corpus, linguistic, frequency, and similarity modules
+├── src/                        Preprocessing, Markov, entropy, and pipeline prototype
+├── client/                     React/Vite frontend and dashboard prototype
+├── server/                     Express/tRPC server and authentication plumbing
+├── docs/                       Project and existing technical documentation
+├── config.yaml                 Analysis and output configuration draft
+├── package.json                Node.js scripts and dependencies
+├── requirements.txt            Python dependencies
+└── ROADMAP.md                  Longer-term planned work
 ```
 
-## 🚦 Getting Started
+## Setup
 
-### Prerequisites
-- Node.js 22+
-- Python 3.11+
-- MySQL/TiDB
+Prerequisites:
 
-### Installation
+- Node.js compatible with the repository dependencies (Node.js 22 is used in the existing setup notes)
+- pnpm
+- Python 3.11 or newer
+- A MySQL/TiDB database only if you are working on the database-backed server configuration
+
+Install dependencies from the repository root:
+
 ```bash
-# Clone and install
 git clone https://github.com/badreddine023/CLAUDSH.git
 cd CLAUDSH
 pnpm install
-pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
+```
 
-# Initialize and start
-pnpm db:push
+The server reads environment variables through `dotenv`. Authentication and database-backed features require the corresponding project environment configuration; do not commit credentials. The checked-in Python corpus utilities can be used without a database.
+
+## Usage
+
+Start the web development server:
+
+```bash
 pnpm dev
 ```
 
-## 🗺️ Roadmap Highlights
+The server chooses an available port beginning with `3000` (the Vite development setup may expose the frontend on its configured port). The available routes are `/` and `/dashboard`. The current dashboard is a presentation prototype and displays embedded sample data.
 
-- **Phase 1: Data Preparation** (In Progress) - Normalization, root extraction, and POS tagging.
-- **Phase 2: Core Analysis** (In Progress) - Markov chains and information theory engines.
-- **Phase 3: Glocality & Duality** (Planned) - Local/global connectedness metrics.
-- **Phase 4: Semantic Networks** (Planned) - Thematic clustering and evolution tracking.
-- **Phase 5: Visualization Suite** (Planned) - Interactive dashboards and 3D graphs.
+Run the implemented Python utilities directly:
 
-[View the full roadmap for more details.](./ROADMAP.md)
+```bash
+python3 python/quran_data.py
+python3 python/mathematical_analysis.py
+```
 
-## 🤝 Contributing
+Use the modules from Python for focused analysis, for example:
 
-We welcome contributions from developers, linguists, and scholars. Please see our [Contributing Guidelines](./CONTRIBUTING.md) to get started.
+```python
+from python.quran_data import QuranData
+from python.mathematical_analysis import analyze_quran_file
+from src.information_theory.entropy_calculator import calculate_shannon_entropy
 
-## 📜 License
+quran = QuranData("data/quran.json")
+print(quran.get_statistics())
+print(analyze_quran_file("data/quran.json").keys())
+print(calculate_shannon_entropy(["a", "b", "a"]))
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The `src/main_pipeline.py` file is an early orchestration prototype. It is not presented as a supported end-to-end command because its preprocessing assumptions do not yet match the checked-in dataset schema and its result-saving step is incomplete.
 
-## 👤 Author
+## Validation
 
-**Manus AI** - Autonomous AI Agent for Computational Quranic Analysis
+The Node.js scripts supplied by the repository are:
 
----
+```bash
+pnpm check   # TypeScript type check
+pnpm test    # Vitest tests under server/
+pnpm build   # Vite frontend build and server bundle
+```
 
-*Revealing patterns invisible to linear reading.*
+The repository currently contains one server test file. Run the Python smoke checks or module entry points after installing the requirements. See [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) for the latest audit notes and known validation issues.
+
+## Roadmap
+
+Near-term work is to align the corpus schema with preprocessing, complete the unfinished entropy and Markov calculations, add tests for the Python modules, connect the dashboard to real analysis results, and expose only verified server procedures. Longer-term items in [`ROADMAP.md`](ROADMAP.md) include cross-surah analysis, semantic-field methods, visualizations, exports, and optional research integrations. Those items are plans, not current capabilities.
+
+## Explicit limitations
+
+- The checked-in corpus is a small development dataset rather than the complete Quran.
+- Simplified root extraction and character-level similarity are heuristics; they are not a substitute for a validated Arabic morphological or semantic analysis.
+- The dashboard charts and headline metrics are sample presentation data and should not be read as computed findings.
+- The server tRPC router does not currently expose Quran or analysis endpoints; the older API document describes intended interfaces rather than routes verified in the current code.
+- Conditional entropy, stationary distributions, and several roadmap modules are incomplete or placeholders.
+- No scholarly conclusions or claims about religious meaning are established by this software. Results require independent linguistic, statistical, and scholarly review.
+
+## License
+
+The repository metadata declares MIT, but a `LICENSE` file is not currently present in the checkout. Add and review a license file before distributing the project as an MIT-licensed work.
